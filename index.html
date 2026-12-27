@@ -9,18 +9,31 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --accent: #d4af37;
+      --accent-soft: #f3e2a3;
+      --bg-main: #120d10;
+    }
     body {
       font-family: 'Cairo', sans-serif;
-      background-color: #120d10;
+      background-color: var(--bg-main);
       color: #f9f3f5;
+      padding-bottom: 76px;
     }
     .gold-gradient {
-      background: linear-gradient(135deg, #d4af37 0%, #f3e2a3 50%, #b88b2a 100%);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-soft) 50%, #b88b2a 100%);
     }
     .glass-card {
       background: rgba(255, 255, 255, 0.05);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(212, 175, 55, 0.22);
+    }
+    .snap-row {
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .snap-item {
+      scroll-snap-align: start;
     }
   </style>
 </head>
@@ -32,106 +45,267 @@
   </div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-40 border-b border-amber-400/20 bg-stone-950/80 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full gold-gradient flex items-center justify-center text-stone-950 font-extrabold text-lg">GT</div>
-        <div>
-          <h1 id="storeName" class="text-xl font-extrabold text-amber-300">جولدن تاتش</h1>
-          <p id="storeSubtitle" class="text-xs text-rose-100/70">Golden Touch Cosmetics</p>
+  <header class="sticky top-0 z-40 border-b border-amber-400/20 bg-stone-950/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="toggleDrawer()" aria-label="Menu" class="w-10 h-10 rounded-xl bg-white/10 border border-amber-400/25 flex items-center justify-center text-amber-300 text-lg shrink-0">☰</button>
+        <div id="storeLogoBox" class="w-10 h-10 rounded-full gold-gradient flex items-center justify-center text-stone-950 font-extrabold text-base shrink-0 overflow-hidden">GT</div>
+        <div class="min-w-0">
+          <h1 id="storeName" class="text-base sm:text-xl font-extrabold text-amber-300 truncate">جولدن تاتش</h1>
+          <p id="storeSubtitle" class="text-[11px] text-rose-100/70 truncate">Golden Touch Cosmetics</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="adminBtn" onclick="toggleAdminModal()" class="hidden px-3 py-2 rounded-xl bg-amber-400 text-stone-950 font-bold text-xs sm:text-sm hover:bg-amber-300 transition">
-          لوحة التحكم
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="adminBtn" onclick="toggleAdminModal()" class="hidden px-2.5 py-2 rounded-xl bg-amber-400 text-stone-950 font-bold text-xs hover:bg-amber-300 transition">
+          <span data-i18n="admin">لوحة التحكم</span>
         </button>
-        <button id="cartBtn" onclick="toggleCartModal()" class="px-3 py-2 rounded-xl border border-amber-400/40 text-amber-200 font-bold text-xs sm:text-sm hover:bg-amber-400/10 transition">
-          السلة (<span id="cartCount">0</span>)
-        </button>
-        <button id="authBtn" onclick="handleAuthClick()" class="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-300/30 text-rose-100 font-semibold text-xs sm:text-sm hover:bg-rose-500/30 transition">
-          دخول بجوجل
+        <button id="authBtn" onclick="handleAuthClick()" class="px-2.5 py-2 rounded-xl bg-rose-500/20 border border-rose-300/30 text-rose-100 font-semibold text-xs hover:bg-rose-500/30 transition">
+          دخول
         </button>
       </div>
     </div>
 
-    <!-- Search Bar -->
-    <div class="max-w-7xl mx-auto px-4 pb-3">
+    <!-- Search + Location -->
+    <div class="max-w-7xl mx-auto px-4 pb-3 space-y-2">
       <input
         id="searchInput"
         type="text"
         oninput="renderProducts()"
         placeholder="ابحث عن أحمر شفاه، كريم أساس، عطور، عناية بالبشرة..."
-        class="w-full rounded-2xl bg-white/10 border border-amber-400/30 px-4 py-2.5 text-sm text-white placeholder:text-rose-100/50 focus:outline-none focus:border-amber-300"
+        class="w-full rounded-2xl bg-white/10 border border-amber-400/30 px-4 py-2 text-sm text-white placeholder:text-rose-100/50 focus:outline-none focus:border-amber-300"
       />
+      <div class="flex items-center justify-between text-[11px] text-amber-200/80 px-1">
+        <span id="deliveryLocationText">📍 التوصيل إلى: القاهرة / جميع المحافظات</span>
+        <span id="userRoleBadge" class="text-rose-200/70">زائر</span>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-8">
+  <!-- Sidebar Drawer -->
+  <div id="drawerBackdrop" onclick="toggleDrawer()" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm"></div>
+  <aside id="sideDrawer" class="fixed top-0 right-0 h-full w-80 max-w-[85vw] z-50 bg-stone-950 border-l border-amber-400/25 p-5 translate-x-full transition-transform duration-200 flex flex-col justify-between overflow-y-auto">
+    <div class="space-y-5">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <p class="text-xs text-rose-200/70" data-i18n="account">الحساب</p>
+          <h3 id="drawerUserName" class="font-extrabold text-amber-300 text-base">زائر</h3>
+          <p id="drawerUserEmail" class="text-xs text-rose-100/60"></p>
+        </div>
+        <button onclick="toggleDrawer()" class="text-rose-200 hover:text-white text-xl">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs font-bold text-amber-200/80" data-i18n="settings">الإعدادات</p>
+        <button onclick="toggleLang()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-sm">
+          <span data-i18n="language">اللغة / Language</span>
+          <span id="langBadge" class="text-amber-300 font-bold">العربية</span>
+        </button>
+        <button onclick="toggleDrawer(); toggleCartModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-sm">
+          <span data-i18n="cart">سلة المشتريات</span>
+          <span class="text-amber-300 font-bold" id="drawerCartCount">0</span>
+        </button>
+      </div>
+
+      <div class="space-y-2 border-t border-white/10 pt-4">
+        <p class="text-xs font-bold text-amber-200/80" data-i18n="support">الدعم المباشر</p>
+        <a id="drawerWaLink" target="_blank" rel="noopener" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-sm font-bold">
+          <span>💬 واتساب (01110986333)</span>
+          <span>↗</span>
+        </a>
+        <a id="drawerMailLink" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-sm font-bold">
+          <span>✉️ جيميل (aspicy27@gmail.com)</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+
+    <button onclick="handleAuthClick()" id="drawerAuthBtn" class="w-full mt-6 py-2.5 rounded-xl gold-gradient text-stone-950 font-extrabold text-sm">
+      دخول بجوجل
+    </button>
+  </aside>
+
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-7">
+    <!-- Hero Banner -->
+    <section id="heroBanner" class="rounded-3xl p-5 sm:p-7 border border-amber-400/30 bg-gradient-to-l from-amber-500/20 via-rose-900/30 to-stone-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold gold-gradient text-stone-950">GOLDEN TOUCH</span>
+        <h2 id="heroTitle" class="text-xl sm:text-2xl font-extrabold text-white">عروض نهاية الشهر — خصومات حتى 50%</h2>
+        <p id="heroSubtitle" class="text-xs sm:text-sm text-rose-100/80">تسوق منتجات التجميل والعطور أصلية مع توصيل سريع ودفع فودافون كاش.</p>
+      </div>
+      <button onclick="document.getElementById('offersSection').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-2xl gold-gradient text-stone-950 font-extrabold text-sm shrink-0">
+        تسوق العروض
+      </button>
+    </section>
+
     <!-- Categories Bar -->
     <section>
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base font-bold text-amber-200">الفئات</h2>
-        <span id="userRoleBadge" class="text-xs text-rose-200/70"></span>
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-base font-bold text-amber-200" data-i18n="categories">الفئات</h2>
       </div>
       <div id="categoriesBar" class="flex gap-2 overflow-x-auto pb-2"></div>
     </section>
 
-    <!-- Offers Section -->
-    <section class="glass-card rounded-3xl p-5 sm:p-6">
-      <div class="flex items-center justify-between mb-4">
+    <!-- Swipeable Offers Carousel -->
+    <section id="offersSection" class="glass-card rounded-3xl p-4 sm:p-6">
+      <div class="flex items-center justify-between mb-3">
         <div>
-          <h2 class="text-xl font-extrabold text-amber-300">عروض جولدن تاتش الحصرية</h2>
-          <p class="text-xs text-rose-100/70">خصومات مختارة على منتجات التجميل والعناية</p>
+          <h2 class="text-lg sm:text-xl font-extrabold text-amber-300" data-i18n="offers">عروض جولدن تاتش الحصرية</h2>
+          <p class="text-xs text-rose-100/70">اسحب يمين وشمال لاستعراض العروض</p>
         </div>
+        <span class="text-xs text-amber-200/80">↔ اسحب</span>
       </div>
-      <div id="offersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="offersTrack" class="flex gap-3.5 overflow-x-auto pb-2 snap-row"></div>
     </section>
 
-    <!-- Products Section -->
+    <!-- All Products -->
     <section>
-      <h2 class="text-xl font-extrabold text-white mb-4">جميع المنتجات</h2>
-      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <h2 class="text-lg sm:text-xl font-extrabold text-white mb-3.5" data-i18n="allProducts">جميع المنتجات</h2>
+      <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
     </section>
   </main>
 
-  <!-- Admin Panel Modal -->
-  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="max-w-3xl mx-auto glass-card rounded-3xl p-6 space-y-6">
+  <!-- Floating Support Buttons (WhatsApp + Gmail) -->
+  <div class="fixed bottom-20 left-4 z-30 flex flex-col gap-2.5">
+    <a id="fabWa" target="_blank" rel="noopener" title="WhatsApp Support" class="w-12 h-12 rounded-full bg-emerald-500 text-white shadow-lg flex items-center justify-center text-xl font-bold hover:scale-105 transition">💬</a>
+    <a id="fabMail" title="Gmail Support" class="w-12 h-12 rounded-full gold-gradient text-stone-950 shadow-lg flex items-center justify-center text-xl font-bold hover:scale-105 transition">✉️</a>
+  </div>
+
+  <!-- Amazon-like Bottom Nav -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-stone-950/95 backdrop-blur-md border-t border-amber-400/25">
+    <div class="max-w-7xl mx-auto grid grid-cols-4 text-center py-2 text-xs">
+      <button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 text-amber-300 font-bold">
+        <span>🏠</span>
+        <span data-i18n="home">الرئيسية</span>
+      </button>
+      <button onclick="handleAuthClick()" class="flex flex-col items-center gap-0.5 text-rose-100/80 hover:text-amber-300">
+        <span>👤</span>
+        <span data-i18n="account">حسابك</span>
+      </button>
+      <button onclick="toggleCartModal()" class="relative flex flex-col items-center gap-0.5 text-rose-100/80 hover:text-amber-300">
+        <span>🛒</span>
+        <span data-i18n="cart">العربة</span>
+        <span id="cartCount" class="absolute -top-0.5 right-6 px-1.5 py-0.2 rounded-full gold-gradient text-stone-950 text-[10px] font-extrabold">0</span>
+      </button>
+      <button onclick="toggleDrawer()" class="flex flex-col items-center gap-0.5 text-rose-100/80 hover:text-amber-300">
+        <span>☰</span>
+        <span data-i18n="menu">القائمة</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Product Details Modal -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-2xl mx-auto glass-card rounded-3xl p-5 sm:p-6 space-y-5">
       <div class="flex items-center justify-between border-b border-amber-400/20 pb-3">
-        <h3 class="text-xl font-extrabold text-amber-300">لوحة تحكم الأدمن (بدون كود)</h3>
-        <button onclick="toggleAdminModal()" class="text-rose-200 hover:text-white text-lg">✕</button>
+        <h3 id="detailTitle" class="text-lg font-extrabold text-amber-300"></h3>
+        <button onclick="closeProductModal()" class="text-rose-200 hover:text-white text-xl">✕</button>
       </div>
 
-      <!-- Store Settings -->
+      <div class="space-y-3">
+        <div class="relative rounded-2xl overflow-hidden bg-stone-900 border border-amber-400/20">
+          <img id="detailMainImg" src="" alt="" class="w-full h-72 object-cover" />
+          <span id="detailBadge" class="hidden absolute top-3 right-3 px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold"></span>
+        </div>
+        <div id="detailThumbs" class="flex gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <span id="detailCategory" class="text-xs text-amber-300"></span>
+          <div class="flex items-center gap-2.5 mt-1">
+            <span id="detailPrice" class="text-2xl font-extrabold text-amber-300"></span>
+            <span id="detailOldPrice" class="text-sm text-rose-200/50 line-through"></span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 bg-white/10 rounded-2xl p-1.5 border border-amber-400/25">
+          <button onclick="changeDetailQty(-1)" class="w-9 h-9 rounded-xl bg-white/10 font-extrabold text-lg">-</button>
+          <span id="detailQty" class="w-8 text-center font-extrabold">1</span>
+          <button onclick="changeDetailQty(1)" class="w-9 h-9 rounded-xl bg-white/10 font-extrabold text-lg">+</button>
+        </div>
+      </div>
+
+      <p id="detailDesc" class="text-sm text-rose-100/85 leading-relaxed bg-white/5 p-4 rounded-2xl"></p>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input id="cfgName" type="text" placeholder="اسم المتجر" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
-        <input id="cfgAnnouncement" type="text" placeholder="نص شريط الإعلانات" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
-        <button onclick="saveStoreSettings()" class="sm:col-span-2 py-2.5 rounded-xl gold-gradient text-stone-950 font-bold text-sm">حفظ إعدادات المتجر</button>
+        <button onclick="addDetailToCart()" class="py-3 rounded-2xl gold-gradient text-stone-950 font-extrabold text-sm">
+          أضف إلى السلة
+        </button>
+        <button onclick="buyNowVodafoneCash()" class="py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-sm">
+          📱 شراء فوري بفودافون كاش
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="max-w-4xl mx-auto glass-card rounded-3xl p-5 sm:p-6 space-y-6">
+      <div class="flex items-center justify-between border-b border-amber-400/20 pb-3">
+        <h3 class="text-xl font-extrabold text-amber-300">لوحة تحكم الأدمن الكاملة</h3>
+        <button onclick="toggleAdminModal()" class="text-rose-200 hover:text-white text-xl">✕</button>
       </div>
 
-      <!-- Add Category -->
+      <!-- Store & UI Settings -->
+      <div class="space-y-3">
+        <h4 class="font-bold text-amber-200">إعدادات المتجر والواجهة</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="cfgName" type="text" placeholder="اسم المتجر" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <input id="cfgSubtitle" type="text" placeholder="الوصف الفرعي" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <input id="cfgLogoUrl" type="text" placeholder="رابط اللوجو (اختياري)" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <input id="cfgLocation" type="text" placeholder="نص التوصيل (مثال: القاهرة - مدينة نصر)" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <input id="cfgAnnouncement" type="text" placeholder="نص شريط الإعلانات" class="sm:col-span-2 rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <input id="cfgHeroTitle" type="text" placeholder="عنوان البنر الرئيسي" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <input id="cfgHeroSub" type="text" placeholder="وصف البنر الرئيسي" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <input id="cfgVodafone" type="text" placeholder="رقم فودافون كاش (مثال: 010xxxxxxxx)" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-xl px-3 py-1.5 text-sm">
+            <span>لون التمييز:</span>
+            <input id="cfgAccent" type="color" value="#d4af37" class="w-8 h-7 bg-transparent border-0 cursor-pointer" />
+          </div>
+          <button onclick="saveStoreSettings()" class="sm:col-span-2 py-2.5 rounded-xl gold-gradient text-stone-950 font-extrabold text-sm">حفظ إعدادات المتجر</button>
+        </div>
+      </div>
+
+      <!-- Categories -->
       <div class="border-t border-white/10 pt-4 space-y-3">
-        <h4 class="font-bold text-amber-200">إضافة فئة جديدة</h4>
+        <h4 class="font-bold text-amber-200">إدارة الفئات</h4>
         <div class="flex gap-2">
           <input id="newCategoryName" type="text" placeholder="اسم الفئة (مثال: عطور)" class="flex-1 rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
           <button onclick="addCategory()" class="px-4 py-2 rounded-xl bg-amber-400 text-stone-950 font-bold text-sm">إضافة</button>
         </div>
       </div>
 
-      <!-- Add Product / Offer -->
+      <!-- Coupons -->
+      <div class="border-t border-white/10 pt-4 space-y-3">
+        <h4 class="font-bold text-amber-200">إدارة كوبونات الخصم</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="couponCodeInput" type="text" placeholder="الكود (مثلاً GOLD10)" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <select id="couponTypeInput" class="rounded-xl bg-stone-900 border border-white/15 px-3 py-2 text-sm">
+            <option value="percent">نسبة %</option>
+            <option value="fixed">مبلغ ثابت ج.م</option>
+          </select>
+          <input id="couponValueInput" type="number" placeholder="القيمة" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <button onclick="saveCoupon()" class="rounded-xl bg-amber-400 text-stone-950 font-bold text-sm py-2">حفظ الكوبون</button>
+        </div>
+        <div id="adminCouponsList" class="flex flex-wrap gap-2 text-xs"></div>
+      </div>
+
+      <!-- Add Product -->
       <div class="border-t border-white/10 pt-4 space-y-3">
         <h4 class="font-bold text-amber-200">إضافة منتج أو عرض</h4>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input id="prodTitle" type="text" placeholder="اسم المنتج" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
           <input id="prodCategory" type="text" placeholder="الفئة" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
-          <input id="prodPrice" type="number" placeholder="السعر (ج.م)" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
-          <input id="prodImage" type="text" placeholder="رابط صورة المنتج (URL)" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <input id="prodPrice" type="number" placeholder="السعر الحالي (ج.م)" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <input id="prodOldPrice" type="number" placeholder="السعر قبل الخصم (اختياري)" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <input id="prodImage" type="text" placeholder="رابط الصورة الرئيسية (URL)" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <input id="prodExtraImages" type="text" placeholder="روابط صور إضافية مفصولة بفاصلة ," class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
+          <textarea id="prodDesc" rows="2" placeholder="تفاصيل ووصف المنتج..." class="sm:col-span-2 rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"></textarea>
           <label class="sm:col-span-2 flex items-center gap-2 text-sm text-amber-200">
             <input id="prodIsOffer" type="checkbox" class="accent-amber-400" />
-            عرض هذا المنتج ضمن قسم العروض في الصفحة الرئيسية
+            عرض هذا المنتج ضمن قسم العروض القابلة للسحب
           </label>
-          <button onclick="addProduct()" class="sm:col-span-2 py-2.5 rounded-xl bg-emerald-400 text-stone-950 font-bold text-sm">نشر المنتج</button>
+          <button onclick="addProduct()" class="sm:col-span-2 py-2.5 rounded-xl bg-emerald-400 text-stone-950 font-extrabold text-sm">نشر المنتج</button>
         </div>
       </div>
 
@@ -143,17 +317,67 @@
     </div>
   </div>
 
-  <!-- Cart Modal -->
-  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="max-w-lg mx-auto glass-card rounded-3xl p-6 space-y-4">
+  <!-- Cart & Checkout Modal -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="max-w-lg mx-auto glass-card rounded-3xl p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-amber-400/20 pb-3">
         <h3 class="text-lg font-extrabold text-amber-300">سلة المشتريات</h3>
-        <button onclick="toggleCartModal()" class="text-rose-200 hover:text-white">✕</button>
+        <button onclick="toggleCartModal()" class="text-rose-200 hover:text-white text-xl">✕</button>
       </div>
+
       <div id="cartItems" class="space-y-2 text-sm"></div>
+
+      <!-- Coupon -->
+      <div class="flex gap-2">
+        <input id="couponInput" type="text" placeholder="كود الخصم (مثال: GOLD10)" class="flex-1 rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm uppercase" />
+        <button onclick="applyCouponCode()" class="px-4 py-2 rounded-xl bg-amber-400 text-stone-950 font-bold text-xs">تطبيق</button>
+      </div>
+      <p id="couponFeedback" class="text-xs text-emerald-300"></p>
+
+      <!-- Totals -->
+      <div class="bg-white/5 rounded-2xl p-3.5 space-y-1.5 text-sm">
+        <div class="flex justify-between text-rose-100/80"><span>الإجمالي الفرعي</span><span id="cartSubtotal">0 ج.م</span></div>
+        <div class="flex justify-between text-emerald-300"><span>الخصم</span><span id="cartDiscount">0 ج.م</span></div>
+        <div class="flex justify-between font-extrabold text-amber-300 text-base border-t border-white/10 pt-1.5"><span>الإجمالي النهائي</span><span id="cartTotal">0 ج.م</span></div>
+      </div>
+
+      <!-- Customer Info -->
+      <input id="customerName" type="text" placeholder="اسم العميل الكامل" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
       <input id="customerPhone" type="text" placeholder="رقم الهاتف للتواصل" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
       <input id="customerAddress" type="text" placeholder="عنوان التوصيل" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm" />
-      <button onclick="submitOrder()" class="w-full py-2.5 rounded-xl gold-gradient text-stone-950 font-extrabold text-sm">تأكيد الطلب</button>
+
+      <!-- Payment Method -->
+      <div class="space-y-2">
+        <label class="text-xs font-bold text-amber-200">طريقة الدفع</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="payCodBtn" onclick="selectPayment('cod')" class="py-2.5 rounded-xl border border-amber-400 bg-amber-400/20 text-amber-200 font-bold text-xs">الدفع عند الاستلام</button>
+          <button type="button" id="payVfBtn" onclick="selectPayment('vodafone_cash')" class="py-2.5 rounded-xl border border-white/15 bg-white/5 text-rose-100 font-bold text-xs">فودافون كاش</button>
+        </div>
+        <div id="vodafoneBox" class="hidden rounded-2xl bg-red-500/10 border border-red-400/30 p-3 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span>حوّل على رقم: <b id="vfNumberDisplay" class="text-amber-300">01000000000</b></span>
+            <button type="button" onclick="copyVodafoneNumber()" class="px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold">نسخ</button>
+          </div>
+          <input id="vodafoneRef" type="text" placeholder="رقم المحفظة المحوّل منها (اختياري)" class="w-full rounded-xl bg-black/30 border border-white/15 px-3 py-2 text-xs" />
+        </div>
+      </div>
+
+      <button onclick="submitOrder()" class="w-full py-3 rounded-2xl gold-gradient text-stone-950 font-extrabold text-sm">تأكيد الطلب</button>
+    </div>
+  </div>
+
+  <!-- Order Success Modal -->
+  <div id="orderSuccessModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="max-w-md w-full glass-card rounded-3xl p-6 text-center space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-3xl">✨</div>
+      <h3 class="text-xl font-extrabold text-amber-300">تم تأكيد طلبك بنجاح!</h3>
+      <p class="text-sm text-rose-100/80">شكراً لتسوقك في جولدن تاتش. سنتواصل معك قريباً لتأكيد التوصيل.</p>
+      <div class="bg-white/5 rounded-2xl p-3.5 text-xs space-y-1 text-right">
+        <div>رقم الطلب: <b id="successOrderId" class="text-amber-300"></b></div>
+        <div>الإجمالي: <b id="successOrderTotal" class="text-emerald-300"></b></div>
+        <div>طريقة الدفع: <b id="successOrderPayment" class="text-rose-100"></b></div>
+      </div>
+      <button onclick="document.getElementById('orderSuccessModal').classList.add('hidden')" class="w-full py-2.5 rounded-2xl gold-gradient text-stone-950 font-extrabold text-sm">متابعة التسوق</button>
     </div>
   </div>
 
@@ -176,6 +400,9 @@
       measurementId: "G-XDJJFEKDH5"
     };
 
+    const SUPPORT_WHATSAPP = "201110986333";
+    const SUPPORT_EMAIL = "aspicy27@gmail.com";
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -183,222 +410,27 @@
 
     let currentUser = null;
     let isAdmin = false;
+    let lang = localStorage.getItem("gt_lang") || "ar";
     let selectedCategory = "الكل";
     let categories = ["الكل", "مكياج", "عطور", "عناية بالبشرة"];
     let products = [];
     let cart = [];
-
-    window.toggleAdminModal = () => document.getElementById("adminModal").classList.toggle("hidden");
-    window.toggleCartModal = () => document.getElementById("cartModal").classList.toggle("hidden");
-
-    window.handleAuthClick = async () => {
-      if (currentUser) {
-        await signOut(auth);
-      } else {
-        await signInWithPopup(auth, provider);
-      }
+    let coupons = {
+      GOLD10: { type: "percent", value: 10 },
+      GT50: { type: "fixed", value: 50 }
     };
+    let appliedCoupon = null;
+    let paymentMethod = "cod";
+    let vodafoneNumber = "01000000000";
+    let activeDetailProduct = null;
+    let detailQty = 1;
 
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      const authBtn = document.getElementById("authBtn");
-      const adminBtn = document.getElementById("adminBtn");
-      const badge = document.getElementById("userRoleBadge");
-
-      if (!user) {
-        isAdmin = false;
-        authBtn.textContent = "دخول بجوجل";
-        adminBtn.classList.add("hidden");
-        badge.textContent = "زائر";
-        return;
-      }
-
-      authBtn.textContent = "خروج";
-      const userRef = doc(db, "users", user.uid);
-      const userSnap = await getDoc(userRef);
-
-      if (!userSnap.exists()) {
-        const metaRef = doc(db, "meta", "bootstrap");
-        const metaSnap = await getDoc(metaRef);
-        const makeFirstAdmin = !metaSnap.exists();
-        if (makeFirstAdmin) {
-          await setDoc(metaRef, { firstAdminUid: user.uid, createdAt: Date.now() });
-        }
-        await setDoc(userRef, {
-          email: user.email || "",
-          name: user.displayName || "",
-          role: makeFirstAdmin ? "admin" : "customer"
-        });
-        isAdmin = makeFirstAdmin;
-      } else {
-        isAdmin = userSnap.data().role === "admin";
-      }
-
-      adminBtn.classList.toggle("hidden", !isAdmin);
-      badge.textContent = isAdmin ? "حسابك: أدمن 👑" : "حسابك: عميل";
-      if (isAdmin) loadOrders();
-    });
-
-    async function loadStoreConfig() {
-      const snap = await getDoc(doc(db, "settings", "store"));
-      if (snap.exists()) {
-        const d = snap.data();
-        if (d.name) {
-          document.getElementById("storeName").textContent = d.name;
-          document.getElementById("cfgName").value = d.name;
-        }
-        if (d.announcement) {
-          document.getElementById("announcementBar").textContent = d.announcement;
-          document.getElementById("cfgAnnouncement").value = d.announcement;
-        }
-        if (Array.isArray(d.categories) && d.categories.length) {
-          categories = ["الكل", ...d.categories.filter(c => c !== "الكل")];
-        }
-      }
-      renderCategories();
-    }
-
-    window.saveStoreSettings = async () => {
-      if (!isAdmin) return;
-      const name = document.getElementById("cfgName").value.trim() || "جولدن تاتش";
-      const announcement = document.getElementById("cfgAnnouncement").value.trim() || "✨ أهلاً بك في جولدن تاتش ✨";
-      await setDoc(doc(db, "settings", "store"), {
-        name,
-        announcement,
-        categories: categories.filter(c => c !== "الكل")
-      }, { merge: true });
-      await loadStoreConfig();
-      alert("تم حفظ إعدادات المتجر");
-    };
-
-    window.addCategory = async () => {
-      if (!isAdmin) return;
-      const val = document.getElementById("newCategoryName").value.trim();
-      if (!val) return;
-      if (!categories.includes(val)) categories.push(val);
-      await setDoc(doc(db, "settings", "store"), {
-        categories: categories.filter(c => c !== "الكل")
-      }, { merge: true });
-      document.getElementById("newCategoryName").value = "";
-      renderCategories();
-    };
-
-    function renderCategories() {
-      const bar = document.getElementById("categoriesBar");
-      bar.innerHTML = categories.map(cat => `
-        <button onclick="selectCategory('${cat}')" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition ${
-          selectedCategory === cat ? "gold-gradient text-stone-950" : "bg-white/10 text-rose-100 hover:bg-white/20"
-        }">${cat}</button>
-      `).join("");
-    }
-
-    window.selectCategory = (cat) => {
-      selectedCategory = cat;
-      renderCategories();
-      renderProducts();
-    };
-
-    window.addProduct = async () => {
-      if (!isAdmin) return;
-      const title = document.getElementById("prodTitle").value.trim();
-      const category = document.getElementById("prodCategory").value.trim() || "مكياج";
-      const price = Number(document.getElementById("prodPrice").value || 0);
-      const image = document.getElementById("prodImage").value.trim() || "https://via.placeholder.com/400x300?text=Golden+Touch";
-      const isOffer = document.getElementById("prodIsOffer").checked;
-      if (!title || !price) return alert("اكتب اسم المنتج والسعر");
-      await addDoc(collection(db, "products"), { title, category, price, image, isOffer, createdAt: Date.now() });
-      document.getElementById("prodTitle").value = "";
-      document.getElementById("prodPrice").value = "";
-      alert("تم نشر المنتج");
-    };
-
-    onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snap) => {
-      products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderProducts();
-    });
-
-    function renderProducts() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = products.filter(p => {
-        const matchCat = selectedCategory === "الكل" || p.category === selectedCategory;
-        const matchQ = !q || (p.title || "").toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-
-      const offers = products.filter(p => p.isOffer);
-      document.getElementById("offersGrid").innerHTML = offers.length ? offers.map(cardHTML).join("") :
-        `<p class="text-sm text-rose-100/60 col-span-full">لا توجد عروض مضافة حالياً.</p>`;
-
-      document.getElementById("productsGrid").innerHTML = filtered.length ? filtered.map(cardHTML).join("") :
-        `<p class="text-sm text-rose-100/60 col-span-full">لا توجد منتجات مطابقة.</p>`;
-    }
-
-    function cardHTML(p) {
-      return `
-        <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
-          <img src="${p.image}" alt="${p.title}" class="h-44 w-full object-cover bg-stone-900" />
-          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-            <div>
-              <span class="text-[11px] text-amber-300">${p.category || ""}</span>
-              <h3 class="font-bold text-white text-sm mt-0.5">${p.title}</h3>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-amber-300">${p.price} ج.م</span>
-              <button onclick="addToCart('${p.id}')" class="px-3 py-1.5 rounded-xl gold-gradient text-stone-950 font-bold text-xs">أضف للسلة</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    window.addToCart = (id) => {
-      const item = products.find(p => p.id === id);
-      if (!item) return;
-      cart.push(item);
-      document.getElementById("cartCount").textContent = cart.length;
-      renderCart();
-    };
-
-    function renderCart() {
-      document.getElementById("cartItems").innerHTML = cart.length
-        ? cart.map((c, i) => `<div class="flex justify-between bg-white/5 px-3 py-2 rounded-xl"><span>${c.title}</span><span>${c.price} ج.م</span></div>`).join("")
-        : `<p class="text-rose-100/60">السلة فارغة.</p>`;
-    }
-
-    window.submitOrder = async () => {
-      if (!cart.length) return alert("السلة فارغة");
-      const phone = document.getElementById("customerPhone").value.trim();
-      const address = document.getElementById("customerAddress").value.trim();
-      if (!phone || !address) return alert("اكتب الهاتف والعنوان");
-      await addDoc(collection(db, "orders"), {
-        uid: currentUser ? currentUser.uid : "guest",
-        email: currentUser ? currentUser.email : "",
-        phone,
-        address,
-        items: cart,
-        total: cart.reduce((s, x) => s + Number(x.price || 0), 0),
-        status: "جديد",
-        createdAt: Date.now()
-      });
-      cart = [];
-      document.getElementById("cartCount").textContent = "0";
-      renderCart();
-      toggleCartModal();
-      alert("تم إرسال طلبك بنجاح");
-    };
-
-    async function loadOrders() {
-      const snap = await getDocs(query(collection(db, "orders"), orderBy("createdAt", "desc")));
-      document.getElementById("adminOrders").innerHTML = snap.docs.map(d => {
-        const o = d.data();
-        return `<div class="bg-white/5 p-3 rounded-xl flex justify-between">
-          <div><b>${o.phone}</b> — ${o.address} (${o.total} ج.م)</div>
-          <span class="text-amber-300">${o.status}</span>
-        </div>`;
-      }).join("") || "<p>لا توجد طلبات بعد.</p>";
-    }
-
-    loadStoreConfig();
-  </script>
-</body>
-</html>
+    const I18N = {
+      ar: {
+        admin: "لوحة التحكم", account: "الحساب", settings: "الإعدادات", language: "اللغة / Language",
+        cart: "السلة", support: "الدعم المباشر", categories: "الفئات", offers: "عروض جولدن تاتش الحصرية",
+        allProducts: "جميع المنتجات", home: "الرئيسية", menu: "القائمة", langBadge: "العربية"
+      },
+      en: {
+        admin: "Admin", account: "Account", settings: "Settings", language: "Language / اللغة",
+        cart: "Cart",
