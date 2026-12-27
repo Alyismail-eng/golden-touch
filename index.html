@@ -1,3 +1,176 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta charset="UTF-8"/><title>loading</title></head><body><script>location.reload()</script><p>Updating…</p></body></html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جولدن تاتش | Golden Touch</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --accent: #d4af37; --accent-soft: #f3e2a3; --bg-main: #120d10; }
+    body { font-family: 'Cairo', sans-serif; background-color: var(--bg-main); color: #f9f3f5; padding-bottom: 84px; }
+    .gold-gradient { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-soft) 50%, #b88b2a 100%); }
+    .glass-card { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(212,175,55,0.22); }
+    .snap-row { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+    .snap-item { scroll-snap-align: start; }
+  </style>
+</head>
+<body class="min-h-screen bg-[radial-gradient(circle_at_top,_#3b1d2a_0%,_#170f14_55%,_#0d090b_100%)]">
+  <div id="announcementBar" class="w-full py-2 px-4 text-center text-xs sm:text-sm font-semibold gold-gradient text-stone-950">✨ أهلاً بك في جولدن تاتش — فخامة الجمال واللمسة الذهبية ✨</div>
+  <header class="sticky top-0 z-40 border-b border-amber-400/20 bg-stone-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="toggleDrawer()" class="w-10 h-10 rounded-xl bg-white/10 border border-amber-400/25 flex items-center justify-center text-amber-300 text-lg shrink-0">☰</button>
+        <div id="storeLogoBox" class="w-10 h-10 rounded-full gold-gradient flex items-center justify-center text-stone-950 font-extrabold text-base shrink-0 overflow-hidden">GT</div>
+        <div class="min-w-0">
+          <h1 id="storeName" class="text-base sm:text-xl font-extrabold text-amber-300 truncate">جولدن تاتش</h1>
+          <p id="storeSubtitle" class="text-[11px] text-rose-100/70 truncate">Golden Touch Cosmetics</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="adminBtn" onclick="toggleAdminModal()" class="hidden px-2.5 py-2 rounded-xl bg-amber-400 text-stone-950 font-bold text-xs">لوحة التحكم</button>
+        <button type="button" id="authBtn" onclick="openAccountPanel()" class="px-2.5 py-2 rounded-xl bg-rose-500/20 border border-rose-300/30 text-rose-100 font-semibold text-xs">حسابك</button>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 pb-3 space-y-2">
+      <input id="searchInput" type="text" oninput="renderProducts()" placeholder="ابحث عن منتجات..." class="w-full rounded-2xl bg-white/10 border border-amber-400/30 px-4 py-2 text-sm text-white placeholder:text-rose-100/50 focus:outline-none focus:border-amber-300" />
+      <div class="flex items-center justify-between text-[11px] text-amber-200/80 px-1">
+        <span id="deliveryLocationText">📍 التوصيل إلى: القاهرة / جميع المحافظات</span>
+        <span id="userRoleBadge" class="text-rose-200/70">زائر</span>
+      </div>
+    </div>
+  </header>
+  <div id="drawerBackdrop" onclick="toggleDrawer()" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm"></div>
+  <aside id="sideDrawer" class="fixed top-0 right-0 h-full w-80 max-w-[85vw] z-50 bg-stone-950 border-l border-amber-400/25 p-5 translate-x-full transition-transform duration-200 flex flex-col justify-between overflow-y-auto">
+    <div class="space-y-5">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div><p class="text-xs text-rose-200/70">الحساب</p><h3 id="drawerUserName" class="font-extrabold text-amber-300 text-base">زائر</h3><p id="drawerUserEmail" class="text-xs text-rose-100/60"></p></div>
+        <button type="button" onclick="toggleDrawer()" class="text-rose-200 hover:text-white text-xl">✕</button>
+      </div>
+      <button type="button" onclick="toggleDrawer(); openAccountPanel();" class="w-full text-right px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-sm">حسابي</button>
+      <button type="button" onclick="toggleDrawer(); toggleCartModal();" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-sm"><span>سلة المشتريات</span><span class="text-amber-300 font-bold" id="drawerCartCount">0</span></button>
+      <div class="space-y-2 border-t border-white/10 pt-4">
+        <p class="text-xs font-bold text-amber-200/80">الدعم المباشر</p>
+        <a href="https://wa.me/201110986333" target="_blank" rel="noopener" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-sm font-bold"><span>💬 واتساب</span><span>↗</span></a>
+        <a href="mailto:aspicy27@gmail.com" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-sm font-bold"><span>✉️ جيميل</span><span>↗</span></a>
+      </div>
+    </div>
+  </aside>
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-7">
+    <section id="heroBanner" class="rounded-3xl p-5 sm:p-7 border border-amber-400/30 bg-gradient-to-l from-amber-500/20 via-rose-900/30 to-stone-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold gold-gradient text-stone-950">GOLDEN TOUCH</span>
+        <h2 id="heroTitle" class="text-xl sm:text-2xl font-extrabold text-white">عروض نهاية الشهر — خصومات حتى 50%</h2>
+        <p id="heroSubtitle" class="text-xs sm:text-sm text-rose-100/80">تسوق منتجات التجميل والعطور أصلية مع توصيل سريع ودفع فودافون كاش.</p>
+      </div>
+      <button type="button" onclick="document.getElementById('offersSection')?.scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-2xl gold-gradient text-stone-950 font-extrabold text-sm shrink-0">تسوق العروض</button>
+    </section>
+    <section><h2 class="text-base font-bold text-amber-200 mb-2.5">الفئات</h2><div id="categoriesBar" class="flex gap-2 overflow-x-auto pb-2"></div></section>
+    <section id="offersSection" class="glass-card rounded-3xl p-4 sm:p-6">
+      <h2 class="text-lg sm:text-xl font-extrabold text-amber-300 mb-3">عروض جولدن تاتش الحصرية</h2>
+      <div id="offersTrack" class="flex gap-3.5 overflow-x-auto pb-2 snap-row"></div>
+    </section>
+    <section><h2 class="text-lg sm:text-xl font-extrabold text-white mb-3.5">جميع المنتجات</h2><div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div></section>
+  </main>
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-stone-950/95 backdrop-blur-md border-t border-amber-400/25">
+    <div class="max-w-7xl mx-auto grid grid-cols-4 text-center py-2 text-xs">
+      <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 text-amber-300 font-bold">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" onclick="openAccountPanel()" class="flex flex-col items-center gap-0.5 text-rose-100/80 hover:text-amber-300">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span>حسابك</span>
+      </button>
+      <button type="button" onclick="toggleCartModal()" class="relative flex flex-col items-center gap-0.5 text-rose-100/80 hover:text-amber-300">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6L5 2H2"/></svg>
+        <span>العربة</span>
+        <span id="cartCount" class="absolute -top-0.5 right-6 px-1.5 py-0.5 rounded-full gold-gradient text-stone-950 text-[10px] font-extrabold">0</span>
+      </button>
+      <button type="button" onclick="toggleDrawer()" class="flex flex-col items-center gap-0.5 text-rose-100/80 hover:text-amber-300">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>القائمة</span>
+      </button>
+    </div>
+  </nav>
+  <div id="accountPanel" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm p-3 overflow-y-auto">
+    <div class="max-w-md mx-auto glass-card rounded-3xl my-6 overflow-hidden">
+      <div class="flex items-center justify-between p-4 border-b border-amber-400/20">
+        <h3 class="text-lg font-extrabold text-amber-300">حسابك</h3>
+        <button type="button" onclick="closeAccountPanel()" class="text-rose-200 text-xl">✕</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div id="accountGuest" class="space-y-3">
+          <p class="text-sm text-rose-100/70">سجّل الدخول لإدارة طلباتك.</p>
+          <button type="button" onclick="handleAuthClick()" class="w-full py-2.5 rounded-xl gold-gradient text-stone-950 font-extrabold text-sm">تسجيل الدخول بجوجل</button>
+        </div>
+        <div id="accountUser" class="hidden space-y-4">
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-amber-400/20">
+            <div class="w-12 h-12 rounded-full gold-gradient flex items-center justify-center text-stone-950 font-extrabold">GT</div>
+            <div class="min-w-0"><p id="accountName" class="font-bold text-white truncate"></p><p id="accountEmail" class="text-xs text-rose-100/55 truncate"></p><p id="accountRole" class="text-[11px] text-amber-300 font-semibold"></p></div>
+          </div>
+          <button type="button" onclick="closeAccountPanel(); toggleCartModal();" class="w-full text-right px-3 py-2.5 rounded-xl bg-white/5 text-sm text-white">طلباتي / السلة</button>
+          <a href="https://wa.me/201110986333" target="_blank" class="block w-full text-right px-3 py-2.5 rounded-xl bg-white/5 text-sm text-white">تواصل مع الدعم</a>
+          <button type="button" onclick="handleAuthClick()" class="w-full py-2.5 rounded-xl border border-white/20 text-rose-100 font-bold text-sm">تسجيل الخروج</button>
+          <p class="text-[11px] text-rose-100/40 text-center">للتبديل لحساب آخر: سجّل الخروج ثم ادخل بالحساب الجديد</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/80 p-3 overflow-y-auto"><div class="max-w-2xl mx-auto glass-card rounded-3xl p-5 space-y-5"><div class="flex justify-between"><h3 id="detailTitle" class="text-lg font-extrabold text-amber-300"></h3><button onclick="closeProductModal()" class="text-xl text-rose-200">✕</button></div><img id="detailMainImg" class="w-full h-72 object-cover rounded-2xl"/><div id="detailThumbs" class="flex gap-2"></div><div class="flex justify-between"><div><span id="detailCategory" class="text-xs text-amber-300"></span><div class="flex gap-2"><span id="detailPrice" class="text-2xl font-extrabold text-amber-300"></span><span id="detailOldPrice" class="text-sm text-rose-200/50 line-through"></span></div></div><div class="flex items-center gap-2 bg-white/10 rounded-2xl p-1.5"><button onclick="changeDetailQty(-1)" class="w-9 h-9 rounded-xl bg-white/10 font-extrabold">-</button><span id="detailQty" class="w-8 text-center font-extrabold">1</span><button onclick="changeDetailQty(1)" class="w-9 h-9 rounded-xl bg-white/10 font-extrabold">+</button></div></div><p id="detailDesc" class="text-sm text-rose-100/85 bg-white/5 p-4 rounded-2xl"></p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><button onclick="addDetailToCart()" class="py-3 rounded-2xl gold-gradient text-stone-950 font-extrabold text-sm">أضف إلى السلة</button><button onclick="buyNowVodafoneCash()" class="py-3 rounded-2xl bg-red-600 text-white font-extrabold text-sm">شراء فوري بفودافون كاش</button></div></div></div>
+  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/80 p-3 overflow-y-auto"><div class="max-w-lg mx-auto glass-card rounded-3xl p-5 space-y-4"><div class="flex justify-between"><h3 class="text-lg font-extrabold text-amber-300">سلة المشتريات</h3><button onclick="toggleCartModal()" class="text-xl text-rose-200">✕</button></div><div id="cartItems" class="space-y-2 max-h-56 overflow-y-auto"></div><div class="text-sm space-y-1"><div class="flex justify-between"><span>المجموع</span><span id="cartSubtotal">0 ج.م</span></div><div class="flex justify-between"><span>الخصم</span><span id="cartDiscount" class="text-emerald-300">0 ج.م</span></div><div class="flex justify-between font-bold"><span>الإجمالي</span><span id="cartTotal" class="text-amber-300">0 ج.م</span></div></div><div class="flex gap-2"><input id="couponInput" placeholder="كود الخصم" class="flex-1 rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><button onclick="applyCoupon()" class="px-3 py-2 rounded-xl bg-amber-400 text-stone-950 font-bold text-sm">تطبيق</button></div><div class="grid grid-cols-2 gap-2"><button id="payCodBtn" onclick="selectPayment('cod')" class="py-2.5 rounded-xl border border-amber-400 bg-amber-400/20 text-amber-200 font-bold text-xs">الدفع عند الاستلام</button><button id="payVfBtn" onclick="selectPayment('vodafone_cash')" class="py-2.5 rounded-xl border border-white/15 bg-white/5 text-rose-100 font-bold text-xs">فودافون كاش</button></div><div id="vodafoneBox" class="hidden space-y-2 bg-white/5 rounded-2xl p-3"><div class="flex justify-between text-xs"><span>حوّل إلى: <b id="vfNumberDisplay" class="text-amber-300">01000000000</b></span><button onclick="copyVodafoneNumber()" class="px-2 py-1 rounded-lg bg-amber-400 text-stone-950 font-bold">نسخ</button></div><input id="vodafoneRef" placeholder="رقم المحفظة (اختياري)" class="w-full rounded-xl bg-black/30 border border-white/15 px-3 py-2 text-xs"/></div><input id="customerName" placeholder="الاسم *" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><input id="customerPhone" placeholder="الموبايل *" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><textarea id="customerAddress" rows="2" placeholder="العنوان *" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"></textarea><button onclick="submitOrder()" class="w-full py-3 rounded-2xl gold-gradient text-stone-950 font-extrabold text-sm">تأكيد الطلب</button></div></div>
+  <div id="orderSuccessModal" class="hidden fixed inset-0 z-50 bg-black/80 p-4 flex items-center justify-center"><div class="max-w-md w-full glass-card rounded-3xl p-6 text-center space-y-4"><div class="text-3xl">✨</div><h3 class="text-xl font-extrabold text-amber-300">تم تأكيد طلبك!</h3><p class="text-sm text-rose-100/80">شكراً لتسوقك في جولدن تاتش.</p><div class="bg-white/5 rounded-2xl p-3.5 text-xs text-right space-y-1"><div>رقم الطلب: <b id="successOrderId" class="text-amber-300"></b></div><div>الإجمالي: <b id="successOrderTotal" class="text-emerald-300"></b></div><div>الدفع: <b id="successOrderPayment"></b></div></div><button onclick="document.getElementById('orderSuccessModal').classList.add('hidden')" class="w-full py-2.5 rounded-2xl gold-gradient text-stone-950 font-extrabold text-sm">متابعة التسوق</button></div></div>
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/80 p-3 overflow-y-auto"><div class="max-w-4xl mx-auto glass-card rounded-3xl p-5 space-y-6"><div class="flex justify-between"><h3 class="text-xl font-extrabold text-amber-300">لوحة تحكم الأدمن</h3><button onclick="toggleAdminModal()" class="text-xl text-rose-200">✕</button></div><div class="space-y-3"><h4 class="font-bold text-amber-200">إعدادات المتجر</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input id="cfgName" placeholder="اسم المتجر" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><input id="cfgSubtitle" placeholder="الوصف" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><input id="cfgLogoUrl" placeholder="رابط اللوجو" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><input id="cfgLocation" placeholder="التوصيل" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><input id="cfgAnnouncement" placeholder="الإعلان" class="sm:col-span-2 rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><input id="cfgHeroTitle" placeholder="عنوان البنر" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><input id="cfgHeroSub" placeholder="وصف البنر" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><input id="cfgVodafone" placeholder="فودافون كاش" class="rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><input id="cfgAccent" type="color" value="#d4af37" class="rounded-xl"/><button onclick="saveStoreSettings()" class="sm:col-span-2 py-2.5 rounded-xl gold-gradient text-stone-950 font-extrabold text-sm">حفظ</button></div></div><div class="border-t border-white/10 pt-4 space-y-3"><h4 class="font-bold text-amber-200">إضافة منتج</h4><input id="prodTitle" placeholder="الاسم" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><input id="prodCategory" placeholder="الفئة" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><input id="prodPrice" type="number" placeholder="السعر" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><input id="prodOldPrice" type="number" placeholder="سعر قديم" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><input id="prodImage" placeholder="رابط الصورة" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"/><textarea id="prodDesc" placeholder="الوصف" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm"></textarea><label class="flex gap-2 text-sm"><input id="prodIsOffer" type="checkbox"/>عرض خاص</label><button onclick="publishProduct()" class="w-full py-2.5 rounded-xl gold-gradient text-stone-950 font-extrabold text-sm">نشر</button></div><div class="border-t border-white/10 pt-4"><h4 class="font-bold text-amber-200 mb-2">الطلبات</h4><div id="adminOrders" class="space-y-2 text-xs max-h-48 overflow-y-auto"></div></div></div></div>
+  <script>
+    window.toggleDrawer=function(){const b=document.getElementById('drawerBackdrop'),d=document.getElementById('sideDrawer');if(!b||!d)return;const c=d.classList.contains('translate-x-full');b.classList.toggle('hidden',!c);d.classList.toggle('translate-x-full',!c)};
+    window.toggleAdminModal=function(){document.getElementById('adminModal')?.classList.toggle('hidden')};
+    window.toggleCartModal=function(){document.getElementById('cartModal')?.classList.toggle('hidden')};
+    window.closeProductModal=function(){document.getElementById('productModal')?.classList.add('hidden')};
+    window.openAccountPanel=function(){document.getElementById('accountPanel')?.classList.remove('hidden')};
+    window.closeAccountPanel=function(){document.getElementById('accountPanel')?.classList.add('hidden')};
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, addDoc, onSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    const firebaseConfig = { apiKey: "AIzaSyB2_qdGO72YbFg0WuLAm4hpN3xTB6zrbHw", authDomain: "golden-touch-fe2a4.firebaseapp.com", projectId: "golden-touch-fe2a4", storageBucket: "golden-touch-fe2a4.firebasestorage.app", messagingSenderId: "743866794421", appId: "1:743866794421:web:1955c71b230573398819fc", measurementId: "G-XDJJFEKDH5" };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+    let currentUser=null,isAdmin=false,selectedCategory="الكل",categories=["الكل","مكياج","عطور","عناية بالبشرة"],products=[],cart=[],coupons={GOLD10:{type:"percent",value:10},GT50:{type:"fixed",value:50}},appliedCoupon=null,paymentMethod="cod",vodafoneNumber="01000000000",activeDetailProduct=null,detailQty=1,productsLoaded=false;
+    const DEMO_PRODUCTS=[{id:"demo1",title:"أحمر شفاه مات فاخر",category:"مكياج",price:185,oldPrice:250,image:"https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&q=80",images:[],description:"أحمر شفاه فاخر.",isOffer:true,createdAt:Date.now()},{id:"demo2",title:"كريم أساس حريري",category:"مكياج",price:320,oldPrice:420,image:"https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=400&q=80",images:[],description:"تغطية كاملة.",isOffer:true,createdAt:Date.now()-1},{id:"demo3",title:"عطر نسائي ذهبي",category:"عطور",price:550,oldPrice:700,image:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=400&q=80",images:[],description:"عطر فاخر.",isOffer:false,createdAt:Date.now()-2}];
+    function getCartKey(uid){return `gt_cart_${uid||"guest"}`}
+    function loadCartForUser(uid){try{cart=JSON.parse(localStorage.getItem(getCartKey(uid))||"[]")}catch{cart=[]}renderCart()}
+    function saveCart(){localStorage.setItem(getCartKey(currentUser?.uid||"guest"),JSON.stringify(cart))}
+    function updateAccountUI(){const g=document.getElementById("accountGuest"),u=document.getElementById("accountUser");if(!g||!u)return;if(currentUser){g.classList.add("hidden");u.classList.remove("hidden");document.getElementById("accountName").textContent=currentUser.displayName||"عميل";document.getElementById("accountEmail").textContent=currentUser.email||"";document.getElementById("accountRole").textContent=isAdmin?"أدمن 👑":"عميل"}else{g.classList.remove("hidden");u.classList.add("hidden")}}
+    async function handleAuthClick(){if(currentUser){try{await signOut(auth);closeAccountPanel()}catch(e){alert(e.message)}return}try{await signInWithPopup(auth,provider)}catch(e){try{await signInWithRedirect(auth,provider)}catch(e2){alert((e2.code||"")+"\n"+(e2.message||e2))}}}
+    window.handleAuthClick=handleAuthClick;
+    getRedirectResult(auth).catch(()=>{});
+    onAuthStateChanged(auth,async(user)=>{currentUser=user;const adminBtn=document.getElementById("adminBtn"),badge=document.getElementById("userRoleBadge");loadCartForUser(user?user.uid:"guest");if(!user){isAdmin=false;adminBtn.classList.add("hidden");badge.textContent="زائر";document.getElementById("drawerUserName").textContent="زائر";document.getElementById("drawerUserEmail").textContent="";updateAccountUI();return}document.getElementById("drawerUserName").textContent=user.displayName||"عميل";document.getElementById("drawerUserEmail").textContent=user.email||"";try{const userRef=doc(db,"users",user.uid);const userSnap=await getDoc(userRef);if(!userSnap.exists()){const metaRef=doc(db,"meta","bootstrap");const metaSnap=await getDoc(metaRef);const makeFirstAdmin=!metaSnap.exists();if(makeFirstAdmin)await setDoc(metaRef,{firstAdminUid:user.uid,createdAt:Date.now()});await setDoc(userRef,{email:user.email||"",name:user.displayName||"",role:makeFirstAdmin?"admin":"customer"});isAdmin=makeFirstAdmin}else isAdmin=userSnap.data().role==="admin"}catch{isAdmin=false}adminBtn.classList.toggle("hidden",!isAdmin);badge.textContent=isAdmin?"أدمن 👑":"عميل";updateAccountUI();if(isAdmin)loadOrders()});
+    async function loadStoreConfig(){try{const snap=await getDoc(doc(db,"settings","store"));if(snap.exists()){const d=snap.data();if(d.name){document.getElementById("storeName").textContent=d.name;document.getElementById("cfgName").value=d.name}if(d.subtitle){document.getElementById("storeSubtitle").textContent=d.subtitle;document.getElementById("cfgSubtitle").value=d.subtitle}if(d.vodafoneNumber){vodafoneNumber=d.vodafoneNumber;document.getElementById("vfNumberDisplay").textContent=d.vodafoneNumber;document.getElementById("cfgVodafone").value=d.vodafoneNumber}if(d.coupons)coupons={...coupons,...d.coupons}if(Array.isArray(d.categories)&&d.categories.length)categories=["الكل",...d.categories.filter(c=>c!=="الكل")]}}catch(e){console.warn(e)}renderCategories()}
+    window.saveStoreSettings=async()=>{if(!isAdmin)return;await setDoc(doc(db,"settings","store"),{name:document.getElementById("cfgName").value.trim()||"جولدن تاتش",subtitle:document.getElementById("cfgSubtitle").value.trim()||"Golden Touch",logoUrl:document.getElementById("cfgLogoUrl").value.trim(),location:document.getElementById("cfgLocation").value.trim()||"القاهرة",announcement:document.getElementById("cfgAnnouncement").value.trim(),heroTitle:document.getElementById("cfgHeroTitle").value.trim(),heroSubtitle:document.getElementById("cfgHeroSub").value.trim(),vodafoneNumber:document.getElementById("cfgVodafone").value.trim()||"01000000000",accent:document.getElementById("cfgAccent").value||"#d4af37",categories:categories.filter(c=>c!=="الكل"),coupons},{merge:true});await loadStoreConfig();alert("تم الحفظ")};
+    function renderCategories(){const bar=document.getElementById("categoriesBar");if(!bar)return;bar.innerHTML=categories.map(c=>`<button type="button" onclick="selectCategory('${c}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold ${selectedCategory===c?'gold-gradient text-stone-950':'bg-white/10 text-rose-100'}">${c}</button>`).join("")}
+    window.selectCategory=(c)=>{selectedCategory=c;renderCategories();renderProducts()};
+    window.publishProduct=async()=>{if(!isAdmin)return;const title=document.getElementById("prodTitle").value.trim(),price=Number(document.getElementById("prodPrice").value||0),image=document.getElementById("prodImage").value.trim();if(!title||!price||!image)return alert("املأ البيانات");await addDoc(collection(db,"products"),{title,category:document.getElementById("prodCategory").value.trim()||"مكياج",price,oldPrice:Number(document.getElementById("prodOldPrice").value||0),image,images:[image],description:document.getElementById("prodDesc").value.trim()||"منتج أصلي",isOffer:document.getElementById("prodIsOffer").checked,createdAt:Date.now()});alert("تم النشر")};
+    function getDiscountPercent(p){const o=Number(p.oldPrice||0),pr=Number(p.price||0);return o>pr&&pr>0?Math.round(((o-pr)/o)*100):0}
+    function cardHTML(p,isC=false){const pct=getDiscountPercent(p);return `<div class="${isC?'w-56 sm:w-64 shrink-0 snap-item':''} glass-card rounded-2xl overflow-hidden flex flex-col"><div class="relative cursor-pointer" onclick="openProductDetails('${p.id}')"><img src="${p.image}" alt="" class="h-44 w-full object-cover bg-stone-900"/>${pct>0?`<span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold">خصم ${pct}%</span>`:''}</div><div class="p-3.5 flex-1 flex flex-col justify-between gap-2.5"><div class="cursor-pointer" onclick="openProductDetails('${p.id}')"><span class="text-[11px] text-amber-300">${p.category||''}</span><h3 class="font-bold text-white text-sm mt-0.5">${p.title||''}</h3></div><div class="flex items-center justify-between gap-2"><div><span class="font-extrabold text-amber-300 text-sm">${p.price} ج.م</span>${Number(p.oldPrice)>Number(p.price)?`<span class="block text-[11px] text-rose-200/50 line-through">${p.oldPrice} ج.م</span>`:''}</div><button type="button" onclick="event.stopPropagation();addToCart('${p.id}',1)" class="px-3 py-1.5 rounded-xl gold-gradient text-stone-950 font-bold text-xs">أضف</button></div></div></div>`}
+    function renderProducts(){const q=(document.getElementById("searchInput")?.value||"").trim().toLowerCase();const list=products.length?products:(productsLoaded?[]:DEMO_PRODUCTS);const filtered=list.filter(p=>(selectedCategory==="الكل"||p.category===selectedCategory)&&(!q||(p.title||"").toLowerCase().includes(q)));const offers=list.filter(p=>p.isOffer);document.getElementById("offersTrack").innerHTML=offers.length?offers.map(p=>cardHTML(p,true)).join(""):`<p class="text-sm text-rose-100/60">لا توجد عروض.</p>`;document.getElementById("productsGrid").innerHTML=filtered.length?filtered.map(p=>cardHTML(p)).join(""):`<p class="text-sm text-rose-100/60 col-span-full">لا توجد منتجات.</p>`}
+    try{onSnapshot(query(collection(db,"products"),orderBy("createdAt","desc")),(snap)=>{products=snap.docs.map(d=>({id:d.id,...d.data()}));productsLoaded=true;renderProducts()},()=>{productsLoaded=true;renderProducts()})}catch{productsLoaded=true;renderProducts()}
+    window.openProductDetails=(id)=>{const list=products.length?products:DEMO_PRODUCTS;const p=list.find(x=>x.id===id);if(!p)return;activeDetailProduct=p;detailQty=1;document.getElementById("detailTitle").textContent=p.title||"";document.getElementById("detailCategory").textContent=p.category||"";document.getElementById("detailPrice").textContent=p.price+" ج.م";document.getElementById("detailOldPrice").textContent=Number(p.oldPrice)>Number(p.price)?p.oldPrice+" ج.م":"";document.getElementById("detailQty").textContent="1";document.getElementById("detailDesc").textContent=p.description||"منتج أصلي";const imgs=Array.isArray(p.images)&&p.images.length?p.images:[p.image];document.getElementById("detailMainImg").src=imgs[0]||"";document.getElementById("detailThumbs").innerHTML=imgs.map(u=>`<img src="${u}" onclick="document.getElementById('detailMainImg').src='${u}'" class="w-16 h-16 rounded-xl object-cover border border-white/15 cursor-pointer"/>`).join("");document.getElementById("productModal").classList.remove("hidden")};
+    window.changeDetailQty=(d)=>{detailQty=Math.max(1,detailQty+d);document.getElementById("detailQty").textContent=String(detailQty)};
+    window.addDetailToCart=()=>{if(!activeDetailProduct)return;addToCart(activeDetailProduct.id,detailQty);closeProductModal();toggleCartModal()};
+    window.buyNowVodafoneCash=()=>{if(!activeDetailProduct)return;addToCart(activeDetailProduct.id,detailQty);closeProductModal();selectPayment("vodafone_cash");toggleCartModal()};
+    window.addToCart=(id,qty=1)=>{const list=products.length?products:DEMO_PRODUCTS;const p=list.find(x=>x.id===id);if(!p)return;const e=cart.find(x=>x.id===id);if(e)e.qty+=qty;else cart.push({id:p.id,title:p.title,price:Number(p.price||0),image:p.image,qty});saveCart();renderCart()};
+    window.updateCartQty=(id,delta)=>{const item=cart.find(x=>x.id===id);if(!item)return;item.qty+=delta;if(item.qty<=0)cart=cart.filter(x=>x.id!==id);saveCart();renderCart()};
+    function calcTotals(){const subtotal=cart.reduce((s,x)=>s+Number(x.price||0)*Number(x.qty||1),0);let discount=0;if(appliedCoupon&&coupons[appliedCoupon]){const c=coupons[appliedCoupon];discount=c.type==="percent"?Math.round(subtotal*c.value/100):Math.min(c.value,subtotal)}return{subtotal,discount,total:Math.max(0,subtotal-discount)}}
+    function renderCart(){const count=cart.reduce((s,x)=>s+Number(x.qty||1),0);document.getElementById("cartCount").textContent=String(count);document.getElementById("drawerCartCount").textContent=String(count);const box=document.getElementById("cartItems");box.innerHTML=cart.length?cart.map(item=>`<div class="flex items-center justify-between gap-2 bg-white/5 p-3 rounded-2xl"><div class="flex items-center gap-2.5 min-w-0"><img src="${item.image}" class="w-12 h-12 rounded-xl object-cover"/><div class="min-w-0"><p class="font-bold text-white truncate">${item.title}</p><p class="text-xs text-amber-300">${item.price*item.qty} ج.م</p></div></div><div class="flex items-center gap-1.5"><button onclick="updateCartQty('${item.id}',-1)" class="w-7 h-7 rounded-lg bg-white/10 font-bold">-</button><span class="w-5 text-center font-bold">${item.qty}</span><button onclick="updateCartQty('${item.id}',1)" class="w-7 h-7 rounded-lg bg-white/10 font-bold">+</button></div></div>`).join(""):`<p class="text-rose-100/60">السلة فارغة.</p>`;const t=calcTotals();document.getElementById("cartSubtotal").textContent=t.subtotal+" ج.م";document.getElementById("cartDiscount").textContent=t.discount+" ج.م";document.getElementById("cartTotal").textContent=t.total+" ج.م"}
+    window.selectPayment=(m)=>{paymentMethod=m;document.getElementById("vodafoneBox").classList.toggle("hidden",m!=="vodafone_cash")};
+    window.copyVodafoneNumber=async()=>{try{await navigator.clipboard.writeText(vodafoneNumber);alert("تم النسخ")}catch{alert(vodafoneNumber)}};
+    window.applyCoupon=()=>{const code=(document.getElementById("couponInput")?.value||"").trim().toUpperCase();if(coupons[code]){appliedCoupon=code;alert("تم التطبيق");renderCart()}else alert("كود غير صالح")};
+    window.submitOrder=async()=>{if(!cart.length)return alert("السلة فارغة");const customerName=document.getElementById("customerName").value.trim(),phone=document.getElementById("customerPhone").value.trim(),address=document.getElementById("customerAddress").value.trim();if(!customerName||!phone||!address)return alert("املأ البيانات");const t=calcTotals();try{const ref=await addDoc(collection(db,"orders"),{items:cart.map(x=>({id:x.id,title:x.title,price:x.price,qty:x.qty,image:x.image})),customerName,phone,address,paymentMethod,vodafoneRef:document.getElementById("vodafoneRef")?.value?.trim()||"",vodafoneNumber:paymentMethod==="vodafone_cash"?vodafoneNumber:"",coupon:appliedCoupon,subtotal:t.subtotal,discount:t.discount,total:t.total,uid:currentUser?.uid||"guest",email:currentUser?.email||"",status:"new",createdAt:Date.now()});cart=[];appliedCoupon=null;saveCart();renderCart();toggleCartModal();document.getElementById("successOrderId").textContent=ref.id.slice(0,8).toUpperCase();document.getElementById("successOrderTotal").textContent=t.total+" ج.م";document.getElementById("successOrderPayment").textContent=paymentMethod==="vodafone_cash"?"فودافون كاش":"COD";document.getElementById("orderSuccessModal").classList.remove("hidden")}catch(e){alert(e.message||e)}};
+    function loadOrders(){try{onSnapshot(query(collection(db,"orders"),orderBy("createdAt","desc"),limit(20)),(snap)=>{const box=document.getElementById("adminOrders");if(!box)return;box.innerHTML=snap.docs.length?snap.docs.map(d=>{const o=d.data();return `<div class="bg-white/5 rounded-xl p-3 border border-white/10"><div class="flex justify-between"><span class="font-bold text-amber-300">${o.customerName||"—"}</span><span class="text-emerald-300 font-bold">${o.total||0} ج.م</span></div><div class="text-rose-100/70">${o.phone||""}</div></div>`}).join(""):`<p class="text-rose-100/50">لا توجد طلبات.</p>`})}catch{}}
+    loadStoreConfig();loadCartForUser("guest");renderProducts();renderCategories();
+  </script>
+</body>
+</html>
